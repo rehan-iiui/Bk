@@ -1,0 +1,467 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>BookEasy — Booking Manager</title>
+<style>
+:root {
+  --bg:#090b13;
+  --panel:rgba(255,255,255,.055);
+  --border:rgba(255,255,255,.09);
+  --text:#f5f6ff;
+  --muted:#9299ad;
+  --accent:#9275ff;
+  --green:#48d6a0;
+  --red:#ff7285;
+}
+*{box-sizing:border-box}
+body{
+  margin:0;background:
+  radial-gradient(ellipse at 70% 0%,#25204c 0%,transparent 40%),
+  radial-gradient(ellipse at 0% 80%,#172d3b 0%,transparent 35%),var(--bg);
+  color:var(--text);font-family:Inter,system-ui,Arial,sans-serif;
+  min-height:100vh;
+}
+button,input,select{font:inherit}
+button{cursor:pointer}
+.app{display:flex;min-height:100vh}
+.sidebar{
+  width:245px;padding:28px 18px;border-right:1px solid var(--border);
+  background:rgba(8,10,18,.68);backdrop-filter:blur(25px);
+  display:flex;flex-direction:column;flex-shrink:0;
+}
+.logo{font-size:23px;font-weight:800;letter-spacing:-1px;padding:5px 10px 35px}
+.logo span{color:var(--accent)}
+.nav-label{font-size:10px;letter-spacing:1.5px;color:#747c91;padding:0 12px 12px}
+.nav{display:flex;align-items:center;gap:12px;padding:12px;border-radius:12px;
+  color:var(--muted);margin-bottom:5px;cursor:pointer;transition:.2s}
+.nav:hover,.nav.active{background:rgba(146,117,255,.15);color:white}
+.nav.active{border:1px solid rgba(146,117,255,.2)}
+.nav-icon{width:22px;text-align:center}
+.sidebar-bottom{margin-top:auto;padding:14px;border:1px solid var(--border);
+  border-radius:16px;background:var(--panel)}
+.sidebar-bottom small{color:var(--muted)}
+.main{flex:1;min-width:0;padding:32px 38px;max-width:1500px;margin:auto;width:100%}
+.topbar{display:flex;align-items:center;justify-content:space-between;gap:15px;margin-bottom:30px}
+h1{font-size:29px;letter-spacing:-1px;margin:0 0 6px}
+.subtitle{color:var(--muted);font-size:13px}
+.top-actions{display:flex;gap:10px;align-items:center}
+.btn{border:1px solid var(--border);background:var(--panel);color:white;
+  padding:11px 16px;border-radius:11px;font-weight:650;transition:.2s}
+.btn:hover{background:rgba(255,255,255,.12);transform:translateY(-1px)}
+.btn.primary{background:linear-gradient(135deg,#9275ff,#7153df);border:0;
+  box-shadow:0 7px 25px rgba(126,94,239,.22)}
+.btn.danger{color:#ff8795}
+.stats{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:15px;margin-bottom:24px}
+.stat,.panel{background:var(--panel);border:1px solid var(--border);
+  border-radius:19px;backdrop-filter:blur(20px)}
+.stat{padding:20px}
+.stat-top{display:flex;justify-content:space-between;color:var(--muted);font-size:12px}
+.stat-number{font-size:30px;font-weight:750;margin-top:14px;letter-spacing:-1px}
+.stat-icon{font-size:19px}
+.content-grid{display:grid;grid-template-columns:minmax(0,1.55fr) minmax(280px,.85fr);gap:18px}
+.panel{padding:21px;min-width:0}
+.panel-head{display:flex;justify-content:space-between;align-items:center;gap:10px;margin-bottom:20px}
+.panel h2{font-size:16px;margin:0}
+.panel-head small{color:var(--muted)}
+.booking-list{display:flex;flex-direction:column;gap:10px}
+.booking{
+  display:grid;grid-template-columns:65px 1fr auto;align-items:center;gap:14px;
+  padding:14px;border:1px solid var(--border);border-radius:13px;
+  background:rgba(255,255,255,.025)
+}
+.time{font-size:13px;font-weight:700}
+.time small{display:block;color:var(--muted);font-weight:400;margin-top:4px}
+.customer{font-weight:650;font-size:13px}
+.customer small{display:block;color:var(--muted);font-weight:400;margin-top:5px}
+.status{font-size:10px;padding:6px 9px;border-radius:30px;white-space:nowrap}
+.confirmed{background:rgba(72,214,160,.13);color:#66e4b4}
+.pending{background:rgba(255,191,92,.13);color:#ffcb7c}
+.cancelled{background:rgba(255,114,133,.13);color:#ff8d9d}
+.completed{background:rgba(146,117,255,.15);color:#b7a4ff}
+.empty{text-align:center;color:var(--muted);padding:35px 10px;font-size:13px}
+.search{width:100%;padding:11px 13px;border:1px solid var(--border);
+  border-radius:10px;background:rgba(0,0,0,.2);color:white;outline:none}
+.search:focus,input:focus,select:focus{border-color:var(--accent)}
+.field{display:flex;flex-direction:column;gap:7px;margin-bottom:15px}
+.field label{font-size:12px;color:#c0c5d4}
+.field input,.field select{
+  width:100%;padding:12px;border:1px solid var(--border);border-radius:10px;
+  background:#171927;color:white;outline:none
+}
+.field select option{background:#171927}
+.form-row{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+.modal-backdrop{position:fixed;inset:0;background:rgba(0,0,0,.7);
+  backdrop-filter:blur(8px);display:none;align-items:center;justify-content:center;
+  padding:16px;z-index:10}
+.modal-backdrop.show{display:flex}
+.modal{width:min(490px,100%);max-height:90vh;overflow:auto;
+  padding:25px;border-radius:20px;background:#151827;
+  border:1px solid var(--border);box-shadow:0 25px 90px #0009}
+.modal h2{margin:0 0 7px}
+.modal p{color:var(--muted);font-size:12px;margin:0 0 22px}
+.modal-actions{display:flex;justify-content:flex-end;gap:10px;margin-top:20px}
+.section{display:none}
+.section.active{display:block}
+.calendar-head{display:flex;justify-content:space-between;align-items:center;margin-bottom:20px}
+.calendar-grid{display:grid;grid-template-columns:repeat(7,1fr);gap:8px}
+.day-label{text-align:center;color:var(--muted);font-size:11px;padding:8px 0}
+.day{
+  min-height:75px;border:1px solid var(--border);border-radius:10px;
+  padding:9px;font-size:12px;color:#dce0ed;background:rgba(255,255,255,.025)
+}
+.day.today{border-color:var(--accent);background:rgba(146,117,255,.13)}
+.day.has-booking:after{content:"•";display:block;color:#a995ff;font-size:22px;line-height:18px}
+.calendar-month{font-weight:700}
+.toolbar{display:flex;gap:10px;flex-wrap:wrap;margin-bottom:17px}
+.toolbar input{max-width:280px}
+.toast{position:fixed;bottom:25px;right:25px;background:#24283b;
+  border:1px solid var(--border);padding:13px 18px;border-radius:12px;
+  opacity:0;transform:translateY(10px);transition:.25s;pointer-events:none;z-index:20}
+.toast.show{opacity:1;transform:translateY(0)}
+.mini-note{font-size:11px;color:var(--muted);line-height:1.6}
+.mobile-menu{display:none}
+@media(max-width:950px){
+ .stats{grid-template-columns:repeat(2,1fr)}
+ .content-grid{grid-template-columns:1fr}
+}
+@media(max-width:650px){
+ .sidebar{width:65px;padding:18px 8px}
+ .logo{font-size:0;padding:5px 8px 30px}
+ .logo:after{content:"B";font-size:23px;color:var(--accent)}
+ .nav{justify-content:center;padding:13px 5px}
+ .nav-label,.nav-text,.sidebar-bottom{display:none}
+ .nav-icon{font-size:18px}
+ .main{padding:23px 14px}
+ .topbar{align-items:flex-start}
+ h1{font-size:23px}
+ .top-actions .btn{padding:10px}
+ .booking{grid-template-columns:55px 1fr;gap:10px}
+ .booking .status{grid-column:2;justify-self:start}
+ .day{min-height:53px;padding:6px;font-size:10px}
+ .calendar-grid{gap:4px}
+}
+</style>
+</head>
+<body>
+<div class="app">
+<aside class="sidebar">
+  <div class="logo">Book<span>Easy</span></div>
+  <div class="nav-label">WORKSPACE</div>
+  <div class="nav active" data-page="dashboard"><span class="nav-icon">◫</span><span class="nav-text">Dashboard</span></div>
+  <div class="nav" data-page="appointments"><span class="nav-icon">▤</span><span class="nav-text">Appointments</span></div>
+  <div class="nav" data-page="calendar"><span class="nav-icon">▦</span><span class="nav-text">Calendar</span></div>
+  <div class="nav" data-page="services"><span class="nav-icon">✧</span><span class="nav-text">Services</span></div>
+  <div class="sidebar-bottom">
+    <strong>BookEasy</strong><br>
+    <small>Your booking workspace</small>
+  </div>
+</aside>
+
+<main class="main">
+  <div class="topbar">
+    <div>
+      <h1 id="page-title">Dashboard</h1>
+      <div class="subtitle" id="page-subtitle">Here's what's happening with your bookings.</div>
+    </div>
+    <div class="top-actions">
+      <button class="btn primary" onclick="openModal()">＋ New booking</button>
+    </div>
+  </div>
+
+  <section class="section active" id="dashboard">
+    <div class="stats">
+      <div class="stat"><div class="stat-top">Total bookings <span class="stat-icon">▤</span></div><div class="stat-number" id="totalStat">0</div></div>
+      <div class="stat"><div class="stat-top">Today's bookings <span class="stat-icon">◷</span></div><div class="stat-number" id="todayStat">0</div></div>
+      <div class="stat"><div class="stat-top">Confirmed <span class="stat-icon">✓</span></div><div class="stat-number" id="confirmedStat">0</div></div>
+      <div class="stat"><div class="stat-top">Pending <span class="stat-icon">◌</span></div><div class="stat-number" id="pendingStat">0</div></div>
+    </div>
+    <div class="content-grid">
+      <div class="panel">
+        <div class="panel-head"><h2>Upcoming appointments</h2><button class="btn" onclick="navigate('appointments')">View all</button></div>
+        <div class="booking-list" id="upcomingList"></div>
+      </div>
+      <div class="panel">
+        <div class="panel-head"><h2>Quick overview</h2></div>
+        <div style="font-size:13px;color:var(--muted);margin-bottom:10px">Booking activity</div>
+        <div id="overview" style="font-size:34px;font-weight:750">0</div>
+        <div class="mini-note">Appointments currently saved in your workspace.</div>
+        <hr style="border:0;border-top:1px solid var(--border);margin:23px 0">
+        <div style="font-size:13px;font-weight:650;margin-bottom:10px">Quick actions</div>
+        <button class="btn" style="width:100%;margin-bottom:9px" onclick="openModal()">＋ Add appointment</button>
+        <button class="btn" style="width:100%" onclick="navigate('calendar')">▦ Open calendar</button>
+      </div>
+    </div>
+  </section>
+
+  <section class="section" id="appointments">
+    <div class="panel">
+      <div class="panel-head"><h2>All appointments</h2><small id="appointmentCount">0 bookings</small></div>
+      <div class="toolbar">
+        <input class="search" id="searchInput" placeholder="Search customers or services..." oninput="renderAppointments()">
+        <select class="search" id="statusFilter" style="max-width:170px" onchange="renderAppointments()">
+          <option value="all">All statuses</option>
+          <option value="Confirmed">Confirmed</option>
+          <option value="Pending">Pending</option>
+          <option value="Completed">Completed</option>
+          <option value="Cancelled">Cancelled</option>
+        </select>
+      </div>
+      <div class="booking-list" id="allList"></div>
+    </div>
+  </section>
+
+  <section class="section" id="calendar">
+    <div class="panel">
+      <div class="calendar-head">
+        <button class="btn" onclick="changeMonth(-1)">←</button>
+        <div class="calendar-month" id="monthLabel"></div>
+        <button class="btn" onclick="changeMonth(1)">→</button>
+      </div>
+      <div class="calendar-grid" id="calendarGrid"></div>
+      <p class="mini-note">A purple dot indicates a date with at least one appointment. Select a date to see its bookings.</p>
+      <div id="selectedDay" style="margin-top:20px"></div>
+    </div>
+  </section>
+
+  <section class="section" id="services">
+    <div class="panel">
+      <div class="panel-head"><h2>Services</h2><button class="btn primary" onclick="addService()">＋ Add service</button></div>
+      <p class="mini-note">Manage the services customers can book. These appear in the new booking form.</p>
+      <div id="serviceList" class="booking-list"></div>
+    </div>
+  </section>
+</main>
+</div>
+
+<div class="modal-backdrop" id="bookingModal" onclick="if(event.target===this)closeModal()">
+  <div class="modal">
+    <h2 id="modalTitle">New appointment</h2>
+    <p>Enter the details to create a booking.</p>
+    <form id="bookingForm">
+      <input type="hidden" id="editId">
+      <div class="field"><label>Customer name</label><input id="customerName" required maxlength="70" placeholder="e.g. Ahmed Khan"></div>
+      <div class="field"><label>Contact information</label><input id="contact" maxlength="100" placeholder="Phone or email (optional)"></div>
+      <div class="field"><label>Service</label><select id="serviceSelect" required></select></div>
+      <div class="form-row">
+        <div class="field"><label>Date</label><input type="date" id="bookingDate" required></div>
+        <div class="field"><label>Time</label><input type="time" id="bookingTime" required></div>
+      </div>
+      <div class="field"><label>Status</label>
+        <select id="bookingStatus">
+          <option>Confirmed</option><option>Pending</option><option>Completed</option><option>Cancelled</option>
+        </select>
+      </div>
+      <div class="field"><label>Additional notes</label><input id="notes" maxlength="250" placeholder="Optional notes"></div>
+      <div class="modal-actions">
+        <button type="button" class="btn" onclick="closeModal()">Cancel</button>
+        <button type="submit" class="btn primary">Save booking</button>
+      </div>
+    </form>
+  </div>
+</div>
+<div class="toast" id="toast"></div>
+
+<script>
+const STORAGE_KEY = "bookeasy_bookings_v1";
+const SERVICE_KEY = "bookeasy_services_v1";
+
+let bookings = load(STORAGE_KEY, []);
+let services = load(SERVICE_KEY, ["Consultation", "General appointment", "Meeting", "Other"]);
+let calendarDate = new Date();
+let selectedDate = today();
+
+function load(key, fallback) {
+  try {
+    const value = JSON.parse(localStorage.getItem(key));
+    return Array.isArray(value) ? value : fallback;
+  } catch { return fallback; }
+}
+function save() {
+  localStorage.setItem(STORAGE_KEY, JSON.stringify(bookings));
+  localStorage.setItem(SERVICE_KEY, JSON.stringify(services));
+}
+function today() {
+  const d = new Date();
+  return `${d.getFullYear()}-${String(d.getMonth()+1).padStart(2,"0")}-${String(d.getDate()).padStart(2,"0")}`;
+}
+function escapeHTML(value) {
+  return String(value ?? "").replace(/[&<>"']/g, c => ({
+    "&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"
+  })[c]);
+}
+function formatDate(date) {
+  if (!date) return "";
+  return new Date(date+"T12:00:00").toLocaleDateString(undefined,{day:"numeric",month:"short",year:"numeric"});
+}
+function formatTime(time) {
+  if (!time) return "";
+  const [h,m]=time.split(":").map(Number);
+  const d=new Date();d.setHours(h,m);
+  return d.toLocaleTimeString([], {hour:"numeric",minute:"2-digit"});
+}
+function toast(message) {
+  const el=document.getElementById("toast");
+  el.textContent=message;el.classList.add("show");
+  setTimeout(()=>el.classList.remove("show"),2500);
+}
+function navigate(page) {
+  document.querySelectorAll(".section").forEach(s=>s.classList.remove("active"));
+  document.querySelectorAll(".nav").forEach(n=>n.classList.toggle("active",n.dataset.page===page));
+  document.getElementById(page).classList.add("active");
+  const titles={
+    dashboard:["Dashboard","Here's what's happening with your bookings."],
+    appointments:["Appointments","Manage and organize your bookings."],
+    calendar:["Calendar","Explore appointments by date."],
+    services:["Services","Manage the services customers can book."]
+  };
+  document.getElementById("page-title").textContent=titles[page][0];
+  document.getElementById("page-subtitle").textContent=titles[page][1];
+  if(page==="calendar")renderCalendar();
+  if(page==="services")renderServices();
+  if(page==="appointments")renderAppointments();
+}
+document.querySelectorAll(".nav").forEach(n=>n.addEventListener("click",()=>navigate(n.dataset.page)));
+
+function statusClass(status) {
+  return status.toLowerCase();
+}
+function bookingHTML(b) {
+  return `<div class="booking">
+    <div class="time">${escapeHTML(formatTime(b.time))}<small>${escapeHTML(formatDate(b.date))}</small></div>
+    <div class="customer">${escapeHTML(b.name)}<small>${escapeHTML(b.service)}${b.contact?" · "+escapeHTML(b.contact):""}</small></div>
+    <span class="status ${statusClass(b.status)}">${escapeHTML(b.status)}</span>
+    <div style="grid-column:1/-1;display:flex;gap:8px;flex-wrap:wrap">
+      <button class="btn" onclick="editBooking('${b.id}')">Edit</button>
+      <button class="btn" onclick="cycleStatus('${b.id}')">Change status</button>
+      <button class="btn danger" onclick="deleteBooking('${b.id}')">Delete</button>
+    </div>
+  </div>`;
+}
+function renderDashboard() {
+  const active=bookings.filter(b=>b.status!=="Cancelled");
+  document.getElementById("totalStat").textContent=bookings.length;
+  document.getElementById("todayStat").textContent=bookings.filter(b=>b.date===today()&&b.status!=="Cancelled").length;
+  document.getElementById("confirmedStat").textContent=bookings.filter(b=>b.status==="Confirmed").length;
+  document.getElementById("pendingStat").textContent=bookings.filter(b=>b.status==="Pending").length;
+  document.getElementById("overview").textContent=active.length;
+  const upcoming=bookings.filter(b=>b.status!=="Cancelled"&&b.date>=today())
+    .sort((a,b)=>(a.date+a.time).localeCompare(b.date+b.time)).slice(0,5);
+  document.getElementById("upcomingList").innerHTML=upcoming.length?
+    upcoming.map(bookingHTML).join(""):'<div class="empty">No upcoming appointments yet.<br>Create your first booking!</div>';
+}
+function renderAppointments() {
+  const q=document.getElementById("searchInput").value.toLowerCase();
+  const status=document.getElementById("statusFilter").value;
+  const list=bookings.filter(b=>(status==="all"||b.status===status)&&
+    [b.name,b.service,b.contact].join(" ").toLowerCase().includes(q))
+    .sort((a,b)=>(a.date+a.time).localeCompare(b.date+b.time));
+  document.getElementById("appointmentCount").textContent=list.length+" bookings";
+  document.getElementById("allList").innerHTML=list.length?list.map(bookingHTML).join(""):'<div class="empty">No matching appointments found.</div>';
+}
+function openModal(id=null) {
+  document.getElementById("bookingForm").reset();
+  document.getElementById("editId").value="";
+  document.getElementById("modalTitle").textContent=id?"Edit appointment":"New appointment";
+  document.getElementById("bookingDate").value=today();
+  document.getElementById("bookingTime").value="10:00";
+  document.getElementById("bookingStatus").value="Confirmed";
+  refreshServiceSelect();
+  if(id) {
+    const b=bookings.find(x=>x.id===id);if(!b)return;
+    document.getElementById("editId").value=id;
+    document.getElementById("customerName").value=b.name;
+    document.getElementById("contact").value=b.contact||"";
+    document.getElementById("serviceSelect").value=b.service;
+    document.getElementById("bookingDate").value=b.date;
+    document.getElementById("bookingTime").value=b.time;
+    document.getElementById("bookingStatus").value=b.status;
+    document.getElementById("notes").value=b.notes||"";
+  }
+  document.getElementById("bookingModal").classList.add("show");
+}
+function closeModal(){document.getElementById("bookingModal").classList.remove("show")}
+function refreshServiceSelect() {
+  const select=document.getElementById("serviceSelect");
+  select.innerHTML=services.map(s=>`<option value="${escapeHTML(s)}">${escapeHTML(s)}</option>`).join("");
+}
+document.getElementById("bookingForm").addEventListener("submit",e=>{
+  e.preventDefault();
+  const id=document.getElementById("editId").value;
+  const name=document.getElementById("customerName").value.trim();
+  const date=document.getElementById("bookingDate").value;
+  const time=document.getElementById("bookingTime").value;
+  if(!name||!date||!time)return;
+  const record={
+    id:id||("b"+Date.now()+Math.random().toString(16).slice(2,6)),
+    name,contact:document.getElementById("contact").value.trim(),
+    service:document.getElementById("serviceSelect").value,
+    date,time,status:document.getElementById("bookingStatus").value,
+    notes:document.getElementById("notes").value.trim()
+  };
+  const index=bookings.findIndex(b=>b.id===id);
+  if(index>=0)bookings[index]=record;else bookings.push(record);
+  save();closeModal();refresh();
+  toast(index>=0?"Booking updated!":"Booking created!");
+});
+function editBooking(id){openModal(id)}
+function deleteBooking(id) {
+  if(!confirm("Delete this booking permanently?"))return;
+  bookings=bookings.filter(b=>b.id!==id);save();refresh();toast("Booking deleted.");
+}
+function cycleStatus(id) {
+  const b=bookings.find(x=>x.id===id);if(!b)return;
+  const states=["Confirmed","Pending","Completed","Cancelled"];
+  b.status=states[(states.indexOf(b.status)+1)%states.length];
+  save();refresh();toast("Status changed to "+b.status+".");
+}
+function refresh() {
+  renderDashboard();renderAppointments();renderCalendar();renderServices();
+}
+function renderCalendar() {
+  const year=calendarDate.getFullYear(),month=calendarDate.getMonth();
+  document.getElementById("monthLabel").textContent=calendarDate.toLocaleDateString(undefined,{month:"long",year:"numeric"});
+  const first=new Date(year,month,1).getDay();
+  const days=new Date(year,month+1,0).getDate();
+  const names=["Sun","Mon","Tue","Wed","Thu","Fri","Sat"];
+  let html=names.map(n=>`<div class="day-label">${n}</div>`).join("");
+  for(let i=0;i<first;i++)html+='<div></div>';
+  for(let d=1;d<=days;d++){
+    const date=`${year}-${String(month+1).padStart(2,"0")}-${String(d).padStart(2,"0")}`;
+    const has=bookings.some(b=>b.date===date&&b.status!=="Cancelled");
+    html+=`<button class="day ${date===today()?"today":""} ${has?"has-booking":""}" onclick="selectDay('${date}')">${d}</button>`;
+  }
+  document.getElementById("calendarGrid").innerHTML=html;
+  showSelectedDay();
+}
+function changeMonth(amount){calendarDate.setMonth(calendarDate.getMonth()+amount);renderCalendar()}
+function selectDay(date){selectedDate=date;showSelectedDay()}
+function showSelectedDay() {
+  const list=bookings.filter(b=>b.date===selectedDate).sort((a,b)=>a.time.localeCompare(b.time));
+  document.getElementById("selectedDay").innerHTML=
+    `<h2 style="font-size:15px;margin-bottom:15px">${formatDate(selectedDate)}</h2>`+
+    (list.length?`<div class="booking-list">${list.map(bookingHTML).join("")}</div>`:'<div class="empty">No appointments on this date.</div>');
+}
+function renderServices() {
+  document.getElementById("serviceList").innerHTML=services.map((s,i)=>
+    `<div class="booking"><div class="time">✧</div><div class="customer">${escapeHTML(s)}<small>${bookings.filter(b=>b.service===s).length} bookings</small></div><button class="btn danger" onclick="removeService(${i})">Remove</button></div>`
+  ).join("");
+}
+function addService() {
+  const name=prompt("Enter a new service name:");
+  if(!name||!name.trim())return;
+  if(services.some(s=>s.toLowerCase()===name.trim().toLowerCase())){toast("That service already exists.");return}
+  services.push(name.trim());save();refreshServiceSelect();renderServices();toast("Service added!");
+}
+function removeService(index) {
+  const name=services[index];
+  if(bookings.some(b=>b.service===name)){toast("This service has bookings. Keep it for now.");return}
+  if(!confirm("Remove "+name+"?"))return;
+  services.splice(index,1);save();refreshServiceSelect();renderServices();toast("Service removed.");
+}
+refreshServiceSelect();
+refresh();
+</script>
+</body>
+</html>
